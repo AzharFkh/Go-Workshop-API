@@ -10,3 +10,9 @@ services:
       - .env
     environment:
       - GIN_MODE=release # release mode 
+    networks:
+      - postgres-server_default
+
+networks:
+  postgres-server_default:
+    external: true
