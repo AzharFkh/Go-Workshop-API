@@ -36,11 +36,11 @@ func main() {
 
 	userRepo := repository.NewUserRepository(db)
 	roleRepo := repository.NewRoleRepository(db)
+	vehicleRepo := repository.NewVehicleRepository(db)
 
-	userService := services.NewUserService(userRepo, roleRepo)
+	userService := services.NewUserService(userRepo, roleRepo, vehicleRepo)
 	userHandler := handlers.NewUserHandler(userService)
 
-	vehicleRepo := repository.NewVehicleRepository(db)
 	vehicleService := services.NewVehicleService(vehicleRepo)
 	vehicleHandler := handlers.NewVehicleHandler(vehicleService)
 
@@ -48,7 +48,11 @@ func main() {
 	dataServiceService := services.NewDataService(dataServiceRepo, vehicleRepo)
 	dataServiceHandler := handlers.NewServicesHandler(dataServiceService)
 
-	r := router.SetupRouter(userHandler, dataServiceHandler, vehicleHandler)
+	serviceRequestRepo := repository.NewServiceRequestRepository(db)
+	serviceRequestService := services.NewServiceRequestService(serviceRequestRepo, vehicleRepo)
+	serviceRequestHandler := handlers.NewServiceRequestHandler(serviceRequestService)
+
+	r := router.SetupRouter(userHandler, dataServiceHandler, vehicleHandler, serviceRequestHandler)
 
 	log.Println("Server running at port 8600... ")
 

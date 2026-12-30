@@ -15,9 +15,10 @@ func main() {
 
 	err := config.DB.AutoMigrate(
 		&models.Role{},
-		&models.User{}, 
+		&models.User{},
 		&models.Vehicle{},
-		&models.DataService{}, 
+		&models.DataService{},
+		&models.ServiceRequest{},
 	)
 
 	if err != nil {

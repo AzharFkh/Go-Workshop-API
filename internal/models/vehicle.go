@@ -9,8 +9,8 @@ import (
 type Vehicle struct {
 	gorm.Model
 
-	// Foreign Key ke tabel users
-	UserID       uint   `json:"user_id"`
+	// Foreign Key ke tabel users (nullable jika didaftarkan Admin sebelum user register)
+	UserID       *uint  `json:"user_id"`
 	PlateNum     string `json:"plate_num" gorm:"uniqueIndex"`
 	Range        int    `json:"range"`
 	Vehicle_Type string `json:"vehicle_type"`

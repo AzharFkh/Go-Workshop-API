@@ -16,6 +16,7 @@ func SetupRouter(
 	userHandler *handlers.UserHandler,
 	dataServiceHandler *handlers.ServicesHandler,
 	vehicleHandler *handlers.VehicleHandler,
+	serviceRequestHandler *handlers.ServiceRequestHandler,
 ) *gin.Engine {
 	r := gin.Default()
 
@@ -37,6 +38,13 @@ func SetupRouter(
 		auth.POST("/register", userHandler.Create)
 	}
 
+	public := api.Group("/public")
+	{
+		public.GET("/vehicles/check", serviceRequestHandler.CheckPlate)
+		public.POST("/service-requests", serviceRequestHandler.CreateRequest)
+		public.GET("/service-requests/track", serviceRequestHandler.TrackByPlate)
+	}
+
 	protected := api.Group("")
 	protected.Use(middleware.AuthMiddleware())
 	{
@@ -54,6 +62,11 @@ func SetupRouter(
 		adminRole.GET("/users", userHandler.FindAll)
 		adminRole.GET("/users/:id", userHandler.FindByID)	// get user by id
 		adminRole.DELETE("/users/:id", userHandler.Delete)
+
+		adminRole.GET("/admin/vehicles", serviceRequestHandler.AdminListVehicles)
+		adminRole.POST("/admin/vehicles", serviceRequestHandler.AdminCreateVehicle)
+		adminRole.GET("/admin/service-requests", serviceRequestHandler.ListAll)
+		adminRole.PATCH("/admin/service-requests/:id/status", serviceRequestHandler.UpdateStatus)
 	}
 
 	return r 

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Go Bengkel — Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="demoBanner" class="demo-banner hidden">
+    Mode Preview Aktif — Anda dapat menguji alur User & Admin secara penuh menggunakan data simulasi lokal.
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand-badge">BENGKEL</span>
+      <span class="topbar-title">Manajemen Bengkel</span>
+    </div>
+    <div class="topbar-right">
+      <span id="roleBadge" class="role-badge">USER</span>
+      <button id="logoutBtn" class="btn btn-outline btn-sm" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Tabs dinamis berdasarkan role -->
+    <nav id="roleTabs" class="tabs"></nav>
+
+    <!-- Konten Tab -->
+    <div id="tabContent"></div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

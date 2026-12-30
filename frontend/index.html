@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Go Bengkel — Portal Pelanggan & Booking Servis</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="demoBanner" class="demo-banner hidden">
+    Mode Preview Aktif — Data booking & tracking sementara tersimpan di browser (localStorage) sampai Backend Phase 2 selesai.
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="brand-badge">BENGKEL</span>
+      <span class="topbar-title">Sistem Informasi Bengkel</span>
+    </div>
+    <div class="topbar-right">
+      <button id="goLoginBtn" class="btn btn-outline btn-sm" type="button">Masuk / Daftar</button>
+    </div>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="card card-narrow">
+      <div style="margin-bottom: 12px;">
+        <span class="brand-badge">BENGKEL</span>
+      </div>
+      <h1 style="font-size: 1.35rem; font-weight: 700;">Layanan Servis Bengkel</h1>
+      <p class="subtitle">Ajukan servis via plat nomor, pantau progres kendaraan, atau masuk ke akun Anda.</p>
+
+      <!-- Pill Toggle Utama (Hanya Publik: Ajukan Servis & Cek Status) -->
+      <div class="pill-toggle" role="tablist">
+        <button class="pill-btn active" data-mode="booking" type="button">Ajukan Servis</button>
+        <button class="pill-btn" data-mode="tracking" type="button">Cek Status</button>
+      </div>
+
+      <!-- SECTION 1: AJUKAN SERVIS (TANPA LOGIN) -->
+      <section id="sectionBooking">
+        <div id="bookingAlert" class="alert hidden"></div>
+
+        <form id="checkPlateForm">
+          <div class="form-group">
+            <label for="bookingPlate">Plat Nomor Kendaraan</label>
+            <input id="bookingPlate" type="text" placeholder="Contoh: B 1234 ABC" required />
+            <p class="hint">Plat nomor harus sudah didaftarkan oleh Admin sebelum bisa mengajukan servis.</p>
+          </div>
+          <button class="btn btn-primary btn-full" type="submit">Cek Plat Nomor</button>
+        </form>
+
+        <div id="bookingFormWrap" class="hidden" style="margin-top: 20px;">
+          <div id="vehicleInfoBox" class="vehicle-info-box"></div>
+
+          <form id="serviceRequestForm">
+            <div class="form-group">
+              <label for="serviceType">Jenis Servis</label>
+              <select id="serviceType" required>
+                <option value="">-- Pilih Jenis Servis --</option>
+                <option value="Servis Ringan">Servis Ringan</option>
+                <option value="Servis Besar">Servis Besar</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="waNumber">Nomor WhatsApp</label>
+              <div class="input-prefix-group">
+                <span class="input-prefix">+62</span>
+                <input id="waNumber" type="tel" placeholder="81234567890" required />
+              </div>
+              <p class="hint">Masukkan nomor tanpa 0 di depan. Contoh: 81234567890 (menjadi +6281234567890).</p>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="scheduleDate">Tanggal Kedatangan</label>
+                <input id="scheduleDate" type="date" required />
+              </div>
+              <div class="form-group">
+                <label for="scheduleTime">Jam Kedatangan (09:00 - 16:00)</label>
+                <select id="scheduleTime" required></select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="currentKm">Kilometer (KM) Terbaru</label>
+              <input id="currentKm" type="number" min="0" placeholder="Contoh: 24500" required />
+            </div>
+
+            <div class="form-group">
+              <label for="complaint">Keluhan / Catatan Kendaraan <span class="hint" style="display:inline; font-weight:400;">(Opsional)</span></label>
+              <textarea id="complaint" rows="3" placeholder="Jelaskan keluhan kendaraan Anda (jika ada)..."></textarea>
+            </div>
+
+            <button class="btn btn-primary btn-full" type="submit">Kirim Pengajuan Servis</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- SECTION 2: TRACKING STATUS LIVE -->
+      <section id="sectionTracking" class="hidden">
+        <div id="trackingAlert" class="alert hidden"></div>
+        <form id="trackingForm">
+          <div class="form-group">
+            <label for="trackingPlate">Plat Nomor Kendaraan</label>
+            <input id="trackingPlate" type="text" placeholder="Contoh: B 1234 ABC" required />
+          </div>
+          <button class="btn btn-primary btn-full" type="submit">Lacak Status Servis</button>
+        </form>
+
+        <div id="trackingResult" class="hidden" style="margin-top: 20px;"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL LOGIN & REGISTER (Dibuka lewat tombol Masuk / Daftar di kanan atas) -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="card card-narrow modal-card">
+      <div class="card-header" style="margin-bottom: 12px;">
+        <span class="brand-badge">BENGKEL</span>
+        <button id="closeAuthModalBtn" class="btn btn-outline btn-sm" type="button">Tutup</button>
+      </div>
+      <h2 style="font-size: 1.25rem; font-weight: 700;">Masuk atau Daftar Akun</h2>
+      <p class="subtitle">Masuk ke panel pelanggan/admin, atau daftar akun dengan plat nomor terdaftar.</p>
+
+      <div class="pill-toggle" style="margin-bottom: 16px;">
+        <button class="pill-btn active" data-auth="login" type="button">Login</button>
+        <button class="pill-btn" data-auth="register" type="button">Register</button>
+      </div>
+
+      <div id="authAlert" class="alert hidden"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" type="email" placeholder="Masukkan email" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" placeholder="Masukkan password" required />
+        </div>
+        <button class="btn btn-primary btn-full" type="submit">Masuk</button>
+        <p class="hint" style="margin-top: 10px; text-align: center;">
+          Demo Preview: <strong>admin@bengkel.id</strong> / <strong>user@bengkel.id</strong> (password bebas)
+        </p>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="hidden">
+        <div class="form-group">
+          <label for="regName">Nama / Username</label>
+          <input id="regName" type="text" placeholder="Masukkan nama lengkap" required />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input id="regEmail" type="email" placeholder="Masukkan email" required />
+        </div>
+        <div class="form-group">
+          <label for="regPlate">Plat Nomor Terdaftar</label>
+          <input id="regPlate" type="text" placeholder="Contoh: B 1234 ABC" required />
+          <p class="hint">Plat nomor harus sudah diinput Admin terlebih dahulu via WhatsApp.</p>
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password</label>
+          <input id="regPassword" type="password" placeholder="Buat password" required />
+        </div>
+        <button class="btn btn-primary btn-full" type="submit">Daftar Akun</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/public.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

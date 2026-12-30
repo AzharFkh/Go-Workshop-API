@@ -22,6 +22,7 @@ func SetupAndSeedDatabase(db *gorm.DB) {
 	roles := []models.Role{
 		{ID: 1, Name: "admin"},
 		{ID: 2, Name: "user"},
+		{ID: 3, Name: "mekanik"},
 	}
 
 	for _, role := range roles {

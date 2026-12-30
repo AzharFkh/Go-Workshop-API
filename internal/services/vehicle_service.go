@@ -27,7 +27,7 @@ func (s *vehicleService) CreateVehicle(req dto.VehicleRegister, userID uint) (*m
 
 	// mapping DTO to model
 	vehicle := models.Vehicle{
-		UserID:       userID,
+		UserID:       &userID,
 		PlateNum:     req.PlateNum,
 		Range:        req.Range,
 		Vehicle_Type: req.VehicleType,

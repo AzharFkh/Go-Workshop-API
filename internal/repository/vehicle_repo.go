@@ -9,6 +9,9 @@ import (
 type VehicleRepository interface {
 	Create(vehicle *models.Vehicle) error
 	FindAll(userID uint) ([]models.Vehicle, error)
+	FindAllAdmin() ([]models.Vehicle, error)
+	FindByPlateNum(plate string) (*models.Vehicle, error)
+	Update(vehicle *models.Vehicle) error
 	CheckOwnership(userID uint, vehicleID uint) (bool, error)
 	// tambah query lainnya
 }
@@ -49,4 +52,24 @@ func (r *vehicleRepository) CheckOwnership(userID uint, vehicleID uint) (bool, e
 	}
 
 	return count > 0, nil
+}
+
+func (r *vehicleRepository) FindAllAdmin() ([]models.Vehicle, error) {
+	var vehicles []models.Vehicle
+	if err := r.db.Order("id desc").Find(&vehicles).Error; err != nil {
+		return nil, err
+	}
+	return vehicles, nil
+}
+
+func (r *vehicleRepository) FindByPlateNum(plate string) (*models.Vehicle, error) {
+	var vehicle models.Vehicle
+	if err := r.db.Where("plate_num = ?", plate).First(&vehicle).Error; err != nil {
+		return nil, err
+	}
+	return &vehicle, nil
+}
+
+func (r *vehicleRepository) Update(vehicle *models.Vehicle) error {
+	return r.db.Save(vehicle).Error
 }

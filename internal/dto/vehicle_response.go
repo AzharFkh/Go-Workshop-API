@@ -4,7 +4,7 @@ import "go_bengkel/internal/models"
 
 type VehicleResponse struct {
 	ID          uint   `json:"vehicle_id"`
-	UserID      uint   `json:"user_id" binding:"required"`
+	UserID      *uint  `json:"user_id"`
 	PlateNum    string `json:"plate_num" binding:"required"`
 	Range       int    `json:"range" binding:"required"`
 	VehicleType string `json:"vehicle_type" binding:"required"`

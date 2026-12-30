@@ -41,7 +41,7 @@ func (h *UserHandler) Login(c *gin.Context) {
 		return
 	}
 
-	token, err := h.userService.Login(req)
+	token, user, err := h.userService.Login(req)
 	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{
 			"error": err.Error(),
@@ -52,6 +52,12 @@ func (h *UserHandler) Login(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"message": "login success",
 		"token":   token,
+		"user": gin.H{
+			"id":    user.ID,
+			"name":  user.Name,
+			"email": user.Email,
+			"role":  user.Role.Name,
+		},
 	})
 }
 
@@ -76,6 +82,10 @@ func (h *UserHandler) Create(c *gin.Context) {
 
 	user, err := h.userService.CreateUser(req)
 	if err != nil {
+		if errors.Is(err, services.ErrPlateNotRegistered) {
+			c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+			return
+		}
 		c.JSON(http.StatusConflict, gin.H{"error": "email already exist"})
 		return
 	}

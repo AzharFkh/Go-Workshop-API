@@ -7,6 +7,7 @@ import (
 type UserRegister struct {
 	Name     string `json:"name" binding:"required" example:"budi_admin"`
 	Email    string `json:"email" binding:"required,email" example:"budi@email.com"`
+	PlateNum string `json:"plate_num" binding:"required" example:"B1234ABC"`
 	Password string `json:"password" binding:"required" example:"1234"`
 }
 

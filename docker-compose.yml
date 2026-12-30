@@ -13,6 +13,17 @@ services:
     networks:
       - postgres-server_default
 
+  frontend:
+    build: ./frontend
+    container_name: frontend_bengkel
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8650:80"
+    networks:
+      - postgres-server_default
+
 networks:
   postgres-server_default:
     external: true
