@@ -3,7 +3,7 @@ const ADMIN_WHATSAPP = "6281234567890"; // Ganti dengan nomor WA Admin Bengkel
 const STORAGE_KEY = "go_bengkel_demo_db_v3";
 // Saat dibuka di localhost dev server (misal :8090 / :5500), tembak langsung ke backend :8600.
 // Saat di belakang Nginx baremetal (port 80/443), gunakan relative '/api'.
-const LOCAL_DEV_PORTS = ["8090", "5500", "3000", "8080"];
+const LOCAL_DEV_PORTS = ["8650", "8090", "5500", "3000", "8080"];
 const API_BASE = LOCAL_DEV_PORTS.includes(window.location.port)
   ? "http://localhost:8600/api"
   : "/api";
