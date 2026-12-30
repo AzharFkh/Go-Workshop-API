@@ -1,6 +1,9 @@
 services:
   backend:
-    build: .
+    image: ghcr.io/azharfkh/go-workshop-api:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: dockerfile
     container_name: golang_backend_bengkel
     restart: always
     ports:
@@ -10,10 +13,13 @@ services:
       - .env
     environment:
       - GIN_MODE=release # release mode 
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - postgres-server_default
 
   frontend:
+    image: ghcr.io/azharfkh/go-workshop-api-frontend:${IMAGE_TAG:-latest}
     build: ./frontend
     container_name: frontend_bengkel
     restart: always
