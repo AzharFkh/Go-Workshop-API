@@ -8,8 +8,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-
-func AuthMiddleware() gin.HandlerFunc{
+func AuthMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		authHeader := c.GetHeader("Authorization")
 
@@ -18,7 +17,7 @@ func AuthMiddleware() gin.HandlerFunc{
 				"error": "authorization header required",
 			})
 			c.Abort()
-			return 
+			return
 		}
 
 		parts := strings.Split(authHeader, " ")
@@ -27,7 +26,7 @@ func AuthMiddleware() gin.HandlerFunc{
 				"error": "invalid authorization format",
 			})
 			c.Abort()
-			return 
+			return
 		}
 
 		tokenString := parts[1]
@@ -38,9 +37,9 @@ func AuthMiddleware() gin.HandlerFunc{
 				"error": "invalid or expired token",
 			})
 			c.Abort()
-			return 
+			return
 		}
-		
+
 		// bisa ambil userID dari middleware
 		c.Set("userID", claims.UserID)
 		c.Set("role", claims.Role)

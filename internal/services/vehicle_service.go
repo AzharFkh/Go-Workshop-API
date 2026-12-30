@@ -40,7 +40,7 @@ func (s *vehicleService) CreateVehicle(req dto.VehicleRegister, userID uint) (*m
 	return &vehicle, nil
 }
 
-func (s *vehicleService) GetVehicle(userID uint) ([]models.Vehicle, error){
+func (s *vehicleService) GetVehicle(userID uint) ([]models.Vehicle, error) {
 
 	return s.repo.FindAll(userID)
 }

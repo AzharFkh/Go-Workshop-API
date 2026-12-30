@@ -42,8 +42,8 @@ func (r *serviceRepository) FindAll(userID uint, vehicleID uint) ([]models.DataS
 	}
 
 	err = r.db.Table("data_services").
-			Where("vehicle_id = ?", vehicleID).
-			Find(&services).Error
+		Where("vehicle_id = ?", vehicleID).
+		Find(&services).Error
 
 	if err != nil {
 		return nil, err

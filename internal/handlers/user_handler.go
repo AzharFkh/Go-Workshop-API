@@ -27,9 +27,9 @@ func NewUserHandler(userService services.UserService) *UserHandler {
 //	@Accept			json
 //	@Produce		json
 //	@Param			request	body		dto.UserLogin	true	"Login Request"
-//	@Success		200		{object}	map[string]interface{} 
-//	@Failure		400		{object}	dto.ErrorResponse 
-//	@Failure		401		{object}	dto.ErrorResponse 
+//	@Success		200		{object}	map[string]interface{}
+//	@Failure		400		{object}	dto.ErrorResponse
+//	@Failure		401		{object}	dto.ErrorResponse
 //	@Router			/auth/login [post]
 func (h *UserHandler) Login(c *gin.Context) {
 	var req dto.UserLogin
@@ -69,9 +69,9 @@ func (h *UserHandler) Login(c *gin.Context) {
 //	@Accept			json
 //	@Produce		json
 //	@Param			request	body		dto.UserRegister	true	"Register Request"
-//	@Success		201		{object}	map[string]interface{} 
-//	@Failure		400		{object}	dto.ErrorResponse 
-//	@Failure		409		{object}	dto.ErrorResponse 
+//	@Success		201		{object}	map[string]interface{}
+//	@Failure		400		{object}	dto.ErrorResponse
+//	@Failure		409		{object}	dto.ErrorResponse
 //	@Router			/auth/register [post]
 func (h *UserHandler) Create(c *gin.Context) {
 	var req dto.UserRegister
@@ -106,11 +106,11 @@ func (h *UserHandler) Create(c *gin.Context) {
 //	@Produce		json
 //	@Param			page	query 	int 	false	"page number (default: 1)"
 //	@param			limit	query 	int		false	"total data per page (default: 5)"
-//	@Success		200	{object}	map[string]interface{} 
-//	@Failure		500	{object}	dto.ErrorResponse 
+//	@Success		200	{object}	map[string]interface{}
+//	@Failure		500	{object}	dto.ErrorResponse
 //	@Router			/users [get]
 //	@Security 		BearerAuth
-func (h *UserHandler) FindAll(c *gin.Context) {	
+func (h *UserHandler) FindAll(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "5"))
 
@@ -136,9 +136,9 @@ func (h *UserHandler) FindAll(c *gin.Context) {
 //	@Tags			Users
 //	@Produce		json
 //	@Param			id	path		int	true	"User ID"
-//	@Success		200	{object}	map[string]interface{} 
-//	@Failure		400	{object}	dto.ErrorResponse 
-//	@Failure		404	{object}	dto.ErrorResponse 
+//	@Success		200	{object}	map[string]interface{}
+//	@Failure		400	{object}	dto.ErrorResponse
+//	@Failure		404	{object}	dto.ErrorResponse
 //	@Router			/users/{id} [get]
 //	@Security 		BearerAuth
 func (h *UserHandler) FindByID(c *gin.Context) {
@@ -214,17 +214,17 @@ func (h *UserHandler) Delete(c *gin.Context) {
 
 // ChangePassword godoc
 //
-//  @Summary        Change User Password
-//  @Description    Mengubah password untuk user yang sedang login.
-//  @Tags           Users
-//  @Security       BearerAuth
-//  @Accept         json
-//  @Produce        json
-//  @Param          request body dto.ChangePasswordRequest true "Data Update Password"
-//  @Success        200 {object} map[string]string 
-//  @Failure        400 {object} dto.ErrorResponse 
-//  @Failure        401 {object} dto.ErrorResponse 
-//  @Router         /users/me/password [put]
+//	@Summary        Change User Password
+//	@Description    Mengubah password untuk user yang sedang login.
+//	@Tags           Users
+//	@Security       BearerAuth
+//	@Accept         json
+//	@Produce        json
+//	@Param          request body dto.ChangePasswordRequest true "Data Update Password"
+//	@Success        200 {object} map[string]string
+//	@Failure        400 {object} dto.ErrorResponse
+//	@Failure        401 {object} dto.ErrorResponse
+//	@Router         /users/me/password [put]
 func (h *UserHandler) ChangePassword(c *gin.Context) {
 	userID := c.GetUint("userID")
 
@@ -238,13 +238,13 @@ func (h *UserHandler) ChangePassword(c *gin.Context) {
 	}
 
 	if err := h.userService.ChangePassword(userID, req); err != nil {
-				c.JSON(http.StatusBadRequest, gin.H{
+		c.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
 		})
 		return
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-        "message": "password changed successfully",
-    })
+		"message": "password changed successfully",
+	})
 }

@@ -2,7 +2,6 @@ package models
 
 import "gorm.io/gorm"
 
-
 type DataService struct {
 	gorm.Model
 
@@ -11,4 +10,3 @@ type DataService struct {
 	PartName  string `json:"part_name"`
 	Amount    int16  `json:"amount"`
 }
-

@@ -8,7 +8,6 @@ import (
 	"gorm.io/gorm"
 )
 
-
 type UserRepository interface {
 	Create(user *models.User) error
 	FindAll(page int, limit int) (utils.PaginatedResult[models.User], error)
@@ -35,19 +34,19 @@ func (r *userRepository) FindAll(page int, limit int) (utils.PaginatedResult[mod
 	var totalItems int64
 	var result utils.PaginatedResult[models.User]
 
-	offset := (page-1)*limit
+	offset := (page - 1) * limit
 
 	// counting total item
-	if err := r.db.Model(&models.User{}).Count(&totalItems).Error; err != nil{
+	if err := r.db.Model(&models.User{}).Count(&totalItems).Error; err != nil {
 		return result, err
 	}
 
-	if totalItems == 0{
+	if totalItems == 0 {
 		return result, nil
 	}
 
 	// querry with limit
-	if err := r.db.Limit(limit).Offset(offset).Find(&users).Error; err != nil{
+	if err := r.db.Limit(limit).Offset(offset).Find(&users).Error; err != nil {
 		return result, err
 	}
 
@@ -63,10 +62,10 @@ func (r *userRepository) FindAll(page int, limit int) (utils.PaginatedResult[mod
 	return result, nil
 }
 
-func (r *userRepository) FindByID(id uint) (*models.User, error){
+func (r *userRepository) FindByID(id uint) (*models.User, error) {
 	var user models.User
 	if err := r.db.First(&user, id).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound){
+		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, gorm.ErrRecordNotFound
 		}
 	}
@@ -81,7 +80,7 @@ func (r *userRepository) FindByEmail(email string) (*models.User, error) {
 	var user models.User
 
 	if err := r.db.Preload("Role").First(&user, "email = ?", email).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound){
+		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, gorm.ErrRecordNotFound
 		}
 		return nil, err
