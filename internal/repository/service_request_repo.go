@@ -11,6 +11,7 @@ type ServiceRequestRepository interface {
 	FindActiveByPlate(plate string) (*models.ServiceRequest, error)
 	FindLatestByPlate(plate string) (*models.ServiceRequest, error)
 	FindAll(status string) ([]models.ServiceRequest, error)
+	FindByVehicleID(vehicleID uint) ([]models.ServiceRequest, error)
 	FindByID(id uint) (*models.ServiceRequest, error)
 	Update(req *models.ServiceRequest) error
 }
@@ -63,6 +64,14 @@ func (r *serviceRequestRepository) FindAll(status string) ([]models.ServiceReque
 		query = query.Where("status = ?", status)
 	}
 	if err := query.Find(&items).Error; err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+func (r *serviceRequestRepository) FindByVehicleID(vehicleID uint) ([]models.ServiceRequest, error) {
+	var items []models.ServiceRequest
+	if err := r.db.Preload("Vehicle").Where("vehicle_id = ?", vehicleID).Order("id desc").Find(&items).Error; err != nil {
 		return nil, err
 	}
 	return items, nil

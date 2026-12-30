@@ -65,3 +65,35 @@ func ToServiceRequestResponses(list []models.ServiceRequest) []ServiceRequestRes
 	}
 	return res
 }
+
+type AdminVehicleResponse struct {
+	ID          uint   `json:"id"`
+	PlateNum    string `json:"plate_num"`
+	VehicleType string `json:"vehicle_type"`
+	Range       int    `json:"range"`
+	UserID      *uint  `json:"user_id"`
+	OwnerName   string `json:"owner_name"`
+	OwnerEmail  string `json:"owner_email"`
+}
+
+func ToAdminVehicleResponses(vehicles []models.Vehicle) []AdminVehicleResponse {
+	res := make([]AdminVehicleResponse, 0, len(vehicles))
+	for _, v := range vehicles {
+		ownerName := ""
+		ownerEmail := ""
+		if v.User != nil {
+			ownerName = v.User.Name
+			ownerEmail = v.User.Email
+		}
+		res = append(res, AdminVehicleResponse{
+			ID:          v.ID,
+			PlateNum:    v.PlateNum,
+			VehicleType: v.Vehicle_Type,
+			Range:       v.Range,
+			UserID:      v.UserID,
+			OwnerName:   ownerName,
+			OwnerEmail:  ownerEmail,
+		})
+	}
+	return res
+}

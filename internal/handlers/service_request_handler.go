@@ -136,5 +136,20 @@ func (h *ServiceRequestHandler) AdminListVehicles(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "terjadi kesalahan pada server"})
 		return
 	}
-	c.JSON(http.StatusOK, items)
+	c.JSON(http.StatusOK, dto.ToAdminVehicleResponses(items))
+}
+
+func (h *ServiceRequestHandler) AdminListByVehicle(c *gin.Context) {
+	vehicleID, err := strconv.ParseUint(c.Param("vehicle_id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid vehicle_id"})
+		return
+	}
+	items, err := h.service.AdminListByVehicle(uint(vehicleID))
+	if err != nil {
+		log.Printf("[AdminListByVehicle] internal error: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "terjadi kesalahan pada server"})
+		return
+	}
+	c.JSON(http.StatusOK, dto.ToServiceRequestResponses(items))
 }

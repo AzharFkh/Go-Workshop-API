@@ -64,6 +64,7 @@ func SetupRouter(
 		adminRole.DELETE("/users/:id", userHandler.Delete)
 
 		adminRole.GET("/admin/vehicles", serviceRequestHandler.AdminListVehicles)
+		adminRole.GET("/admin/vehicles/:vehicle_id/service-requests", serviceRequestHandler.AdminListByVehicle)
 		adminRole.POST("/admin/vehicles", serviceRequestHandler.AdminCreateVehicle)
 		adminRole.GET("/admin/service-requests", serviceRequestHandler.ListAll)
 		adminRole.PATCH("/admin/service-requests/:id/status", serviceRequestHandler.UpdateStatus)

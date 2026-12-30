@@ -16,6 +16,7 @@ type Vehicle struct {
 	Vehicle_Type string `json:"vehicle_type"`
 
 	// one to many
+	User         *User         `json:"user,omitempty" gorm:"foreignKey:UserID"`
 	DataServices []DataService `json:"data_services" gorm:"foreignKey:VehicleID"`
 }
 

@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const TABS_BY_ROLE = {
     admin: [
       { id: "antrean", label: "Antrean Servis" },
+      { id: "daftar_kendaraan", label: "Daftar Kendaraan" },
       { id: "daftar_plat", label: "Daftarkan Plat (WA)" },
       { id: "catat_part", label: "Catat Part Servis" },
       { id: "users", label: "Daftar User" },
@@ -55,6 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function renderActiveView() {
     if (activeTab === "antrean") return renderAdminAntrean();
+    if (activeTab === "daftar_kendaraan") return renderAdminKendaraan();
     if (activeTab === "daftar_plat") return renderAdminDaftarPlat();
     if (activeTab === "catat_part") return renderAdminCatatPart();
     if (activeTab === "users") return renderAdminUsers();
@@ -142,6 +144,103 @@ document.addEventListener("DOMContentLoaded", () => {
       return `<button class="btn btn-success btn-sm" data-status-id="${r.id}" data-next-status="siap_diambil" type="button">Siap Diambil</button>`;
     }
     return `<span class="hint">Selesai</span>`;
+  }
+
+  async function renderAdminKendaraan() {
+    const res = await apiRequest("/admin/vehicles");
+    const vehicles = res.ok ? extractList(res.data) : [];
+
+    tabContent.innerHTML = `
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Daftar Kendaraan & Pemilik</h2>
+          <button id="refreshAdminVehiclesBtn" class="btn btn-outline btn-sm" type="button">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Plat Nomor</th>
+                <th>Tipe</th>
+                <th>Kilometer</th>
+                <th>Pemilik (User)</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                vehicles.length === 0
+                  ? `<tr><td colspan="5" class="empty-state">Belum ada kendaraan terdaftar.</td></tr>`
+                  : vehicles
+                      .map(
+                        (v) => `
+                  <tr>
+                    <td><strong>${v.plate_num}</strong></td>
+                    <td>${v.vehicle_type}</td>
+                    <td>${v.range} km</td>
+                    <td>${
+                      v.owner_name
+                        ? `<strong>${v.owner_name}</strong><br/><span class="hint">${v.owner_email || ""}</span>`
+                        : `<span class="hint">Belum Terhubung</span>`
+                    }</td>
+                    <td class="actions-cell">
+                      <button class="btn btn-outline btn-sm" data-vehicle-history-id="${v.id}" data-vehicle-plate="${v.plate_num}" type="button">Lihat Riwayat</button>
+                    </td>
+                  </tr>`
+                      )
+                      .join("")
+              }
+            </tbody>
+          </table>
+        </div>
+        <div id="adminVehicleHistoryBox" style="margin-top: 20px;"></div>
+      </div>`;
+
+    document.getElementById("refreshAdminVehiclesBtn").addEventListener("click", renderAdminKendaraan);
+    tabContent.querySelectorAll("[data-vehicle-history-id]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const vid = btn.dataset.vehicleHistoryId;
+        const plate = btn.dataset.vehiclePlate;
+        const hRes = await apiRequest(`/admin/vehicles/${vid}/service-requests`);
+        const items = hRes.ok ? extractList(hRes.data) : [];
+
+        document.getElementById("adminVehicleHistoryBox").innerHTML = `
+          <h3 class="card-title" style="margin-bottom: 10px;">Riwayat Pengajuan Servis — ${plate}</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Jadwal</th>
+                  <th>Jenis Servis</th>
+                  <th>KM</th>
+                  <th>Keluhan</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${
+                  items.length === 0
+                    ? `<tr><td colspan="6" class="empty-state">Kendaraan ini belum pernah mengajukan servis.</td></tr>`
+                    : items
+                        .map(
+                          (r) => `
+                    <tr>
+                      <td>#${r.id}</td>
+                      <td>${r.scheduled_date} ${r.scheduled_time}</td>
+                      <td>${r.service_type}</td>
+                      <td>${r.current_km} km</td>
+                      <td>${r.complaint || "-"}</td>
+                      <td><span class="status-pill status-${r.status}">${statusLabel(r.status)}</span></td>
+                    </tr>`
+                        )
+                        .join("")
+                }
+              </tbody>
+            </table>
+          </div>`;
+      });
+    });
   }
 
   function renderAdminDaftarPlat() {

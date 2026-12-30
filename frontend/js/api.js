@@ -283,9 +283,22 @@ function handleDemoFallback(path, options = {}) {
     return { ok: true, data: item };
   }
 
-  // 7. Admin: Register Vehicle (dari WA) & List Vehicles
+  // 7. Admin: Register Vehicle (dari WA) & List Vehicles + History
   if (path === "/admin/vehicles" && method === "GET") {
-    return { ok: true, data: db.vehicles };
+    const enriched = db.vehicles.map((v) => {
+      const owner = db.users.find((u) => u.id === v.user_id);
+      return {
+        ...v,
+        owner_name: owner?.name || "",
+        owner_email: owner?.email || "",
+      };
+    });
+    return { ok: true, data: enriched };
+  }
+
+  if (path.match(/^\/admin\/vehicles\/\d+\/service-requests$/) && method === "GET") {
+    const vid = Number(path.split("/")[3]);
+    return { ok: true, data: db.service_requests.filter((r) => r.vehicle_id === vid) };
   }
 
   if (path === "/admin/vehicles" && method === "POST") {

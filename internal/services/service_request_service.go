@@ -22,6 +22,7 @@ type ServiceRequestService interface {
 	CreateRequest(req dto.CreateServiceRequestDTO) (*models.ServiceRequest, error)
 	TrackByPlate(plate string) (*models.ServiceRequest, error)
 	ListAll(status string) ([]models.ServiceRequest, error)
+	AdminListByVehicle(vehicleID uint) ([]models.ServiceRequest, error)
 	UpdateStatus(id uint, status string) (*models.ServiceRequest, error)
 	AdminCreateVehicle(req dto.AdminCreateVehicleDTO) (*models.Vehicle, error)
 	AdminListVehicles() ([]models.Vehicle, error)
@@ -223,4 +224,8 @@ func (s *serviceRequestService) AdminCreateVehicle(req dto.AdminCreateVehicleDTO
 
 func (s *serviceRequestService) AdminListVehicles() ([]models.Vehicle, error) {
 	return s.vehicleRepo.FindAllAdmin()
+}
+
+func (s *serviceRequestService) AdminListByVehicle(vehicleID uint) ([]models.ServiceRequest, error) {
+	return s.repo.FindByVehicleID(vehicleID)
 }

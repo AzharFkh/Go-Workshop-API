@@ -56,7 +56,7 @@ func (r *vehicleRepository) CheckOwnership(userID uint, vehicleID uint) (bool, e
 
 func (r *vehicleRepository) FindAllAdmin() ([]models.Vehicle, error) {
 	var vehicles []models.Vehicle
-	if err := r.db.Order("id desc").Find(&vehicles).Error; err != nil {
+	if err := r.db.Preload("User").Order("id desc").Find(&vehicles).Error; err != nil {
 		return nil, err
 	}
 	return vehicles, nil
