@@ -54,6 +54,7 @@ func SetupRouter(
 
 		protected.POST("/vehicles/:vehicle_id/dataservices", dataServiceHandler.Create) // create vehicle data service
 		protected.GET("/vehicles/:vehicle_id/dataservices", dataServiceHandler.FindAll) // find all vehicle data service
+		protected.GET("/vehicles/:vehicle_id/service-requests", serviceRequestHandler.UserListByVehicle)
 	}
 
 	adminRole := protected.Group("")

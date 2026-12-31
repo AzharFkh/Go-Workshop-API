@@ -64,7 +64,7 @@ func (r *vehicleRepository) FindAllAdmin() ([]models.Vehicle, error) {
 
 func (r *vehicleRepository) FindByPlateNum(plate string) (*models.Vehicle, error) {
 	var vehicle models.Vehicle
-	if err := r.db.Where("plate_num = ?", plate).First(&vehicle).Error; err != nil {
+	if err := r.db.Where("UPPER(REPLACE(plate_num, ' ', '')) = ?", plate).First(&vehicle).Error; err != nil {
 		return nil, err
 	}
 	return &vehicle, nil

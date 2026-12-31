@@ -153,3 +153,22 @@ func (h *ServiceRequestHandler) AdminListByVehicle(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, dto.ToServiceRequestResponses(items))
 }
+
+func (h *ServiceRequestHandler) UserListByVehicle(c *gin.Context) {
+	userIDRaw, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+	vehicleID, err := strconv.ParseUint(c.Param("vehicle_id"), 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid vehicle_id"})
+		return
+	}
+	items, err := h.service.UserListByVehicle(userIDRaw.(uint), uint(vehicleID))
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, dto.ToServiceRequestResponses(items))
+}

@@ -36,7 +36,7 @@ func (r *serviceRequestRepository) FindActiveByPlate(plate string) (*models.Serv
 		models.StatusDikerjakan,
 	}
 	err := r.db.Preload("Vehicle").
-		Where("plate_num = ? AND status IN ?", plate, activeStatuses).
+		Where("UPPER(REPLACE(plate_num, ' ', '')) = ? AND status IN ?", plate, activeStatuses).
 		Order("id desc").
 		First(&item).Error
 	if err != nil {
@@ -48,7 +48,7 @@ func (r *serviceRequestRepository) FindActiveByPlate(plate string) (*models.Serv
 func (r *serviceRequestRepository) FindLatestByPlate(plate string) (*models.ServiceRequest, error) {
 	var item models.ServiceRequest
 	err := r.db.Preload("Vehicle").
-		Where("plate_num = ?", plate).
+		Where("UPPER(REPLACE(plate_num, ' ', '')) = ?", plate).
 		Order("id desc").
 		First(&item).Error
 	if err != nil {

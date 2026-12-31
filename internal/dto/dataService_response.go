@@ -7,14 +7,20 @@ type DataServiceResponse struct {
 	VehicleID uint   `json:"vehicle_id"`
 	PartName  string `json:"part_name"`
 	Amount    int16  `json:"amount"`
+	CreatedAt string `json:"created_at"`
 }
 
 func ToDataServiceResponse(dataService models.DataService) DataServiceResponse {
+	createdAt := ""
+	if !dataService.CreatedAt.IsZero() {
+		createdAt = dataService.CreatedAt.Format("2006-01-02")
+	}
 	return DataServiceResponse{
 		ID:        dataService.ID,
 		VehicleID: dataService.VehicleID,
 		PartName:  dataService.PartName,
 		Amount:    dataService.Amount,
+		CreatedAt: createdAt,
 	}
 }
 

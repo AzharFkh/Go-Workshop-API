@@ -8,7 +8,7 @@ import (
 )
 
 type DataService interface {
-	CreateDataService(req dto.DataServiceRegister, userID uint, vehicleID uint) (*models.DataService, error)
+	CreateDataService(req dto.DataServiceRegister, userID uint, vehicleID uint, isAdmin bool) (*models.DataService, error)
 	GetDataServices(userID uint, vehicleID uint) ([]models.DataService, error)
 }
 
@@ -21,15 +21,16 @@ func NewDataService(serviceRepo repository.ServiceRepository, vehicleRepo reposi
 	return &dataService{serviceRepo, vehicleRepo}
 }
 
-func (s *dataService) CreateDataService(req dto.DataServiceRegister, userID uint, vehicleID uint) (*models.DataService, error) {
+func (s *dataService) CreateDataService(req dto.DataServiceRegister, userID uint, vehicleID uint, isAdmin bool) (*models.DataService, error) {
+	if !isAdmin {
+		isOwned, err := s.vehicleRepo.CheckOwnership(userID, vehicleID)
 
-	isOwned, err := s.vehicleRepo.CheckOwnership(userID, vehicleID)
-
-	if err != nil {
-		return nil, err
-	}
-	if !isOwned {
-		return nil, errors.New("vehicle is not owned by user")
+		if err != nil {
+			return nil, err
+		}
+		if !isOwned {
+			return nil, errors.New("vehicle is not owned by user")
+		}
 	}
 	dataService := models.DataService{
 		VehicleID: vehicleID,

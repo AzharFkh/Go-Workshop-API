@@ -340,7 +340,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function renderAdminUsers() {
-    const res = await apiRequest("/users");
+    const res = await apiRequest("/users?page=1&limit=100");
     const users = res.ok ? extractList(res.data) : [];
 
     tabContent.innerHTML = `
@@ -365,7 +365,11 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==================== USER VIEWS ====================
   async function renderUserKendaraan() {
     const res = await apiRequest("/vehicles");
-    const vehicles = res.ok ? extractList(res.data) : [];
+    if (!res.ok) {
+      tabContent.innerHTML = `<div class="card"><div class="alert alert-error">${res.error}</div></div>`;
+      return;
+    }
+    const vehicles = extractList(res.data);
 
     tabContent.innerHTML = `
       <div class="card">
@@ -387,7 +391,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <td><strong>${v.plate_num}</strong></td>
                     <td>${v.vehicle_type}</td>
                     <td>${v.range} km</td>
-                    <td><button class="btn btn-outline btn-sm" data-history-vid="${v.id}" data-history-plate="${v.plate_num}" type="button">Lihat Riwayat</button></td>
+                    <td><button class="btn btn-outline btn-sm" data-history-vid="${v.vehicle_id || v.id}" data-history-plate="${v.plate_num}" type="button">Lihat Riwayat</button></td>
                   </tr>`
                       )
                       .join("")
@@ -399,28 +403,68 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>`;
 
     document.getElementById("refreshVehiclesBtn").addEventListener("click", renderUserKendaraan);
+
+    async function loadUserVehicleHistory(vid, plate) {
+      const [reqRes, partRes] = await Promise.all([
+        apiRequest(`/vehicles/${vid}/service-requests`),
+        apiRequest(`/vehicles/${vid}/dataservices`),
+      ]);
+      const bookings = reqRes.ok ? extractList(reqRes.data) : [];
+      const parts = partRes.ok ? extractList(partRes.data) : [];
+
+      const box = document.getElementById("userHistoryBox");
+      if (!box) return;
+      box.innerHTML = `
+        <h3 class="card-title" style="margin-bottom: 10px;">Riwayat Pengajuan Servis — ${plate}</h3>
+        <div class="table-wrap" style="margin-bottom: 20px;">
+          <table>
+            <thead><tr><th>Jadwal</th><th>Jenis Servis</th><th>KM</th><th>Keluhan</th><th>Status</th></tr></thead>
+            <tbody>
+              ${
+                bookings.length === 0
+                  ? `<tr><td colspan="5" class="empty-state">Belum ada riwayat pengajuan servis.</td></tr>`
+                  : bookings
+                      .map(
+                        (r) => `
+                  <tr>
+                    <td>${r.scheduled_date} ${r.scheduled_time}</td>
+                    <td>${r.service_type}</td>
+                    <td>${r.current_km} km</td>
+                    <td>${r.complaint || "-"}</td>
+                    <td><span class="status-pill status-${r.status}">${statusLabel(r.status)}</span></td>
+                  </tr>`
+                      )
+                      .join("")
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="card-title" style="margin-bottom: 10px;">Riwayat Part Servis — ${plate}</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tanggal</th><th>Part / Tindakan</th><th>Qty</th></tr></thead>
+            <tbody>
+              ${
+                parts.length === 0
+                  ? `<tr><td colspan="3" class="empty-state">Belum ada riwayat part servis.</td></tr>`
+                  : parts.map((i) => `<tr><td>${i.created_at || "-"}</td><td>${i.part_name}</td><td>${i.amount}</td></tr>`).join("")
+              }
+            </tbody>
+          </table>
+        </div>`;
+    }
+
     tabContent.querySelectorAll("[data-history-vid]").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const vid = btn.dataset.historyVid;
-        const plate = btn.dataset.historyPlate;
-        const hRes = await apiRequest(`/vehicles/${vid}/dataservices`);
-        const items = hRes.ok ? extractList(hRes.data) : [];
-        document.getElementById("userHistoryBox").innerHTML = `
-          <h3 class="card-title" style="margin-bottom: 10px;">Riwayat Part Servis — ${plate}</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Tanggal</th><th>Part / Tindakan</th><th>Qty</th></tr></thead>
-              <tbody>
-                ${
-                  items.length === 0
-                    ? `<tr><td colspan="3" class="empty-state">Belum ada riwayat part servis.</td></tr>`
-                    : items.map((i) => `<tr><td>${i.created_at || "-"}</td><td>${i.part_name}</td><td>${i.amount}</td></tr>`).join("")
-                }
-              </tbody>
-            </table>
-          </div>`;
+      btn.addEventListener("click", () => {
+        loadUserVehicleHistory(btn.dataset.historyVid, btn.dataset.historyPlate);
       });
     });
+
+    if (vehicles.length > 0) {
+      const first = vehicles[0];
+      loadUserVehicleHistory(first.vehicle_id || first.id, first.plate_num);
+    }
   }
 
   async function renderUserAjukan() {

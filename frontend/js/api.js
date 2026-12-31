@@ -57,6 +57,7 @@ function populateOperatingHours(selectEl, selectedDate) {
 function extractList(data) {
   if (Array.isArray(data)) return data;
   if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.vehicles)) return data.vehicles;
   return [];
 }
 
@@ -159,6 +160,10 @@ async function apiRequest(path, options = {}) {
       throw new Error("PREVIEW_FALLBACK");
     }
     if (!res.ok) {
+      if (res.status === 401 && !path.startsWith("/auth/")) {
+        clearSession();
+        window.location.href = "index.html";
+      }
       return { ok: false, status: res.status, error: data?.error || data?.message || "Terjadi kesalahan." };
     }
     return { ok: true, status: res.status, data };
@@ -325,6 +330,11 @@ function handleDemoFallback(path, options = {}) {
         ? db.vehicles
         : db.vehicles.filter((v) => v.user_id === session?.user?.id);
     return { ok: true, data: list };
+  }
+
+  if (path.match(/^\/vehicles\/\d+\/service-requests$/) && method === "GET") {
+    const vid = Number(path.split("/")[2]);
+    return { ok: true, data: db.service_requests.filter((r) => r.vehicle_id === vid) };
   }
 
   if (path.match(/^\/vehicles\/\d+\/dataservices$/) && method === "GET") {

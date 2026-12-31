@@ -66,7 +66,8 @@ func (h *ServicesHandler) Create(c *gin.Context) {
 		return
 	}
 
-	servicesData, err := h.dataService.CreateDataService(req, userID, vehicleID)
+	isAdmin := c.GetString("role") == "admin"
+	servicesData, err := h.dataService.CreateDataService(req, userID, vehicleID, isAdmin)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": err.Error(),

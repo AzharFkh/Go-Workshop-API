@@ -23,6 +23,7 @@ type ServiceRequestService interface {
 	TrackByPlate(plate string) (*models.ServiceRequest, error)
 	ListAll(status string) ([]models.ServiceRequest, error)
 	AdminListByVehicle(vehicleID uint) ([]models.ServiceRequest, error)
+	UserListByVehicle(userID uint, vehicleID uint) ([]models.ServiceRequest, error)
 	UpdateStatus(id uint, status string) (*models.ServiceRequest, error)
 	AdminCreateVehicle(req dto.AdminCreateVehicleDTO) (*models.Vehicle, error)
 	AdminListVehicles() ([]models.Vehicle, error)
@@ -227,5 +228,16 @@ func (s *serviceRequestService) AdminListVehicles() ([]models.Vehicle, error) {
 }
 
 func (s *serviceRequestService) AdminListByVehicle(vehicleID uint) ([]models.ServiceRequest, error) {
+	return s.repo.FindByVehicleID(vehicleID)
+}
+
+func (s *serviceRequestService) UserListByVehicle(userID uint, vehicleID uint) ([]models.ServiceRequest, error) {
+	owned, err := s.vehicleRepo.CheckOwnership(userID, vehicleID)
+	if err != nil {
+		return nil, err
+	}
+	if !owned {
+		return nil, errors.New("vehicle not found or unauthorized")
+	}
 	return s.repo.FindByVehicleID(vehicleID)
 }
