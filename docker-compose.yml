@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ghcr.io/azharfkh/go-workshop-api:${IMAGE_TAG:-latest}
+    image: ghcr.io/azharfkh/go-bengkel-be:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: dockerfile
@@ -19,7 +19,7 @@ services:
       - postgres-server_default
 
   frontend:
-    image: ghcr.io/azharfkh/go-workshop-api-frontend:${IMAGE_TAG:-latest}
+    image: ghcr.io/azharfkh/go-bengkel-fe:${IMAGE_TAG:-latest}
     build: ./frontend
     container_name: frontend_bengkel
     restart: always

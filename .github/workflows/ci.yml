@@ -71,8 +71,8 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
           tags: |
-            ghcr.io/azharfkh/go-workshop-api:${{ github.sha }}
-            ghcr.io/azharfkh/go-workshop-api:latest
+            ghcr.io/azharfkh/go-bengkel-be:${{ github.sha }}
+            ghcr.io/azharfkh/go-bengkel-be:latest
 
       - name: Build and push frontend Docker image
         uses: docker/build-push-action@v6
@@ -83,8 +83,8 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
           tags: |
-            ghcr.io/azharfkh/go-workshop-api-frontend:${{ github.sha }}
-            ghcr.io/azharfkh/go-workshop-api-frontend:latest
+            ghcr.io/azharfkh/go-bengkel-fe:${{ github.sha }}
+            ghcr.io/azharfkh/go-bengkel-fe:latest
 
   deploy:
     name: Deploy to Server
